@@ -161,6 +161,18 @@ const stars = l => l.avaliacao
   ? `<span class="stars">${'★'.repeat(Math.round(Number(l.avaliacao)))}${'☆'.repeat(5 - Math.round(Number(l.avaliacao)))}</span> ${Number(l.avaliacao).toFixed(1)}${l.avaliacoes ? ` (${esc(l.avaliacoes)})` : ''}`
   : '<span class="muted">Sem nota</span>';
 
+const socialUrl = (v, base) => {
+  const t = String(v || '').trim();
+  if (!t) return '';
+  return /^https?:\/\//i.test(t) ? t : base + t.replace(/^@/, '').replace(/^\//, '');
+};
+function socialLinks(l) {
+  const ig = socialUrl(l.instagram, 'https://instagram.com/');
+  const fb = socialUrl(l.facebook, 'https://facebook.com/');
+  if (!ig && !fb) return '';
+  return `<div class="meta">${ig ? `<a href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>` : ''}${ig && fb ? ' · ' : ''}${fb ? `<a href="${esc(fb)}" target="_blank" rel="noopener">Facebook</a>` : ''}</div>`;
+}
+
 function blank() {
   return { id: uid(), nome: '', cidade: '', segmento: '', telefone: '', endereco: '', avaliacao: '', avaliacoes: '',
     instagram: '', facebook: '', site: 'verificar', email: '', valor: '', proximoContato: '', notas: '',
@@ -258,6 +270,8 @@ function renderList() {
       <div class="row"><strong>${esc(l.nome)}</strong><span class="pill" style="--c:${s.color}">${esc(s.label)}</span></div>
       <div class="meta">${esc(l.segmento || 'Sem segmento')} · ${esc(l.cidade || 'Sem cidade')}</div>
       <div class="meta">${stars(l)} · Site: ${siteLabel(l)}${l.proximoContato ? ` · <span class="${late ? 'late' : ''}">Retomar ${fmtDate(l.proximoContato)}</span>` : ''}</div>
+      ${l.endereco ? `<div class="meta">📍 ${esc(l.endereco)}</div>` : ''}
+      ${socialLinks(l)}
       <div class="actions">
         ${num ? `<button class="btn wa" data-wa="${l.id}">WhatsApp</button>` : ''}
         ${num ? `<a class="btn" href="tel:+${num}">Ligar</a>` : ''}
