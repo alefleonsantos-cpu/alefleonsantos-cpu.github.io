@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CRM Codavia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#2563eb;--radius:16px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;box-shadow:0 6px 20px rgba(15,23,42,.25)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0;font-weight:700}
+.sub{font-size:12px;opacity:.8;margin-top:2px}
+.iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;display:grid;place-items:center}
+.iconbtn.dark{background:#e2e8f0;color:var(--ink)}
+.search{margin-top:12px;width:100%;padding:12px 14px;border-radius:12px;border:0;font:inherit;font-size:15px;background:rgba(255,255,255,.96);color:var(--ink);outline:none}
+main{padding:0 16px 120px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding-top:14px}
+.kpi{background:#fff;border-radius:var(--radius);padding:12px 14px;border:1px solid #eef2f7}
+.kpi b{font-size:24px;display:block}
+.kpi span{font-size:13px;font-weight:600}
+.kpi small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.chip b{margin-left:4px}
+.chip.on{background:var(--c,#0f172a);border-color:var(--c,#0f172a);color:#fff}
+.sortrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;color:var(--muted)}
+.sortrow select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink)}
+.card{background:#fff;border-radius:var(--radius);padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.05);border:1px solid #eef2f7;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row strong{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{color:var(--muted);font-size:13px;margin-top:4px}
+.pill{background:var(--c);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.stars{color:#f59e0b;letter-spacing:1px}
+.late{color:#dc2626;font-weight:700}
+.muted{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;flex:1}
+.btn.wa{background:#25d366;border-color:#25d366;color:#fff}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.danger{color:#dc2626;border-color:#fecaca}
+.full{width:100%}
+.actions{display:flex;gap:8px;margin-top:10px}
+.big{margin-top:8px}
+.sheet-wrap{position:fixed;inset:0;z-index:50}
+.backdrop{position:absolute;inset:0;background:rgba(15,23,42,.5)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 28px);animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:9px;background:#cbd5e1;margin:4px auto 12px}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sh-top h2{margin:0;font-size:20px}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 0 8px}
+.stagebar{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stage{border:1.5px solid var(--c);background:#fff;color:var(--c);border-radius:12px;padding:10px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.stage.on{background:var(--c);color:#fff}
+.seg{display:flex;background:#e2e8f0;border-radius:12px;padding:4px;margin-bottom:8px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+textarea,input,select{font:inherit}
+.form label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:10px}
+.form input,.form select,.form textarea{width:100%;margin-top:5px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px;color:var(--ink);background:#f8fafc;outline:none}
+.form input:focus,.form select:focus,.form textarea:focus,#msgBox:focus,.addhist input:focus{border-color:var(--brand);background:#fff}
+.form textarea,#msgBox{resize:vertical;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px;color:var(--ink);background:#f8fafc;margin-top:4px;outline:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.addhist{display:grid;grid-template-columns:120px 1fr;gap:8px;margin-top:4px}
+.addhist select,.addhist input{padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#f8fafc;color:var(--ink);outline:none;min-width:0}
+.tl{border-left:2px solid var(--line);margin:10px 0 0 6px;padding-left:14px}
+.tl div{position:relative;padding:6px 0 10px;font-size:14px}
+.tl small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,140px);background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;transition:transform .25s;z-index:99;max-width:90%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{transform:translate(-50%,0)}
+.sheet-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>CRM Codavia</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="btnSettings" aria-label="Configurações">⚙</button>
+      <button class="iconbtn" id="btnAdd" aria-label="Novo lead">+</button>
+    </div>
+  </div>
+  <input class="search" id="q" type="search" placeholder="Buscar nome, cidade, segmento, telefone">
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+  <div class="chips" id="chips"></div>
+  <div class="sortrow">
+    <span id="count"></span>
+    <label>Ordenar
+      <select id="sort">
+        <option value="proximo">Próximo contato</option>
+        <option value="avaliacao">Melhor nota</option>
+        <option value="nome">Nome</option>
+        <option value="recente">Atualizados</option>
+      </select>
+    </label>
+  </div>
+  <div id="list"></div>
+</main>
+
+<div class="sheet-wrap" id="sheet" hidden>
+  <div class="backdrop" data-close></div>
+  <div class="sheet" id="sheetBody"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="file" accept=".csv,.json,application/json,text/csv" hidden>
+
+<script>
+const KEY = 'crm-codavia-v1';
+const STATUS = [
+  { id: 'novo',         label: 'Novo',              color: '#64748b' },
+  { id: 'contatado',    label: 'Mensagem enviada',  color: '#2563eb' },
+  { id: 'conversando',  label: 'Conversando',       color: '#d97706' },
+  { id: 'interessado',  label: 'Gostou',            color: '#7c3aed' },
+  { id: 'sem_interesse',label: 'Sem interesse',     color: '#dc2626' },
+  { id: 'fechado',      label: 'Fechado',           color: '#16a34a' }
+];
+const DEFAULT_SETTINGS = {
+  remetente: '',
+  empresa: 'Codavia',
+  msg: 'Olá, {nome}! Tudo bem? Aqui é {remetente}, da {empresa}. Vi o {nome} no Google e não encontrei um site para o seu negócio. Criamos sites profissionais para empresas de {segmento} em {cidade}, com botão de WhatsApp e aparecendo melhor no Google. Posso te mostrar um exemplo rápido?\n\nSe preferir não receber mais mensagens, é só responder SAIR.',
+  followup: 'Oi, {nome}! Tudo bem? Passando para ver se conseguiu olhar a proposta de site que mencionei. Posso te mandar um exemplo de como ficaria para o {nome}?'
+};
+
+let db;
+let state = { filter: 'todos', q: '', sort: 'proximo' };
+let cur = null;
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const now = () => new Date().toISOString();
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmtDate = s => s ? s.split('-').reverse().join('/') : '—';
+const fmtDT = s => new Date(s).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const fmtMoney = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const st = id => STATUS.find(s => s.id === id) || STATUS[0];
+const find = id => db.leads.find(l => l.id === id);
+const wNum = t => { let d = String(t || '').replace(/\D/g, ''); if (!d) return ''; if (!d.startsWith('55')) d = '55' + d; return d; };
+const mapsUrl = l => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([l.nome, l.endereco || l.cidade].filter(Boolean).join(' '));
+const siteLabel = l => ({ nao: 'não tem', sim: 'tem', verificar: 'verificar' })[l.site] || 'verificar';
+const stars = l => l.avaliacao
+  ? `<span class="stars">${'★'.repeat(Math.round(Number(l.avaliacao)))}${'☆'.repeat(5 - Math.round(Number(l.avaliacao)))}</span> ${Number(l.avaliacao).toFixed(1)}${l.avaliacoes ? ` (${esc(l.avaliacoes)})` : ''}`
+  : '<span class="muted">Sem nota</span>';
+
+function blank() {
+  return { id: uid(), nome: '', cidade: '', segmento: '', telefone: '', endereco: '', avaliacao: '', avaliacoes: '',
+    instagram: '', facebook: '', site: 'verificar', email: '', valor: '', proximoContato: '', notas: '',
+    status: 'novo', historico: [], criadoEm: now(), atualizadoEm: now() };
+}
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.leads)) return { settings: { ...DEFAULT_SETTINGS, ...d.settings }, leads: d.leads };
+  } catch (e) {}
+  return { settings: { ...DEFAULT_SETTINGS }, leads: [] };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+function toast(m) {
+  const t = $('#toast');
+  t.textContent = m;
+  t.classList.add('show');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function renderMsg(tpl, l) {
+  const map = {
+    nome: l.nome,
+    segmento: l.segmento || 'seu segmento',
+    cidade: l.cidade || 'sua cidade',
+    remetente: db.settings.remetente || 'a equipe',
+    empresa: db.settings.empresa || ''
+  };
+  return String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
+}
+
+function addHist(l, tipo, texto) {
+  l.historico = l.historico || [];
+  l.historico.unshift({ data: now(), tipo, texto });
+  l.atualizadoEm = now();
+}
+
+function setStatus(l, id) {
+  if (l.status === id) return;
+  const old = st(l.status).label;
+  l.status = id;
+  addHist(l, 'Etapa', `${old} → ${st(id).label}`);
+}
+
+/* ---------- lista ---------- */
+function visible() {
+  const q = state.q.trim().toLowerCase();
+  const arr = db.leads.filter(l =>
+    (state.filter === 'todos' || l.status === state.filter) &&
+    (!q || [l.nome, l.cidade, l.segmento, l.telefone].some(x => String(x || '').toLowerCase().includes(q))));
+  const cmp = {
+    proximo: (a, b) => (a.proximoContato || '9999').localeCompare(b.proximoContato || '9999'),
+    avaliacao: (a, b) => (Number(b.avaliacao) || 0) - (Number(a.avaliacao) || 0),
+    nome: (a, b) => a.nome.localeCompare(b.nome, 'pt-BR'),
+    recente: (a, b) => (b.atualizadoEm || '').localeCompare(a.atualizadoEm || '')
+  };
+  return arr.sort(cmp[state.sort]);
+}
+
+function renderTop() {
+  const L = db.leads, t = today();
+  const hoje = L.filter(l => l.proximoContato && l.proximoContato <= t && !['fechado', 'sem_interesse'].includes(l.status)).length;
+  const conv = L.filter(l => ['conversando', 'interessado'].includes(l.status)).length;
+  const fech = L.filter(l => l.status === 'fechado');
+  const val = fech.reduce((s, l) => s + (Number(l.valor) || 0), 0);
+  $('#sub').textContent = `${L.length} leads · ${fmtMoney(val)} em vendas fechadas`;
+  $('#kpis').innerHTML = [
+    ['Para retomar hoje', hoje, 'Com contato marcado'],
+    ['Em conversa', conv, 'Conversando ou gostou'],
+    ['Fechados', fech.length, 'Clientes'],
+    ['Novos', L.filter(l => l.status === 'novo').length, 'Ainda não contatados']
+  ].map(([a, b, c]) => `<div class="kpi"><b>${b}</b><span>${a}</span><small>${c}</small></div>`).join('');
+  const chips = [{ id: 'todos', label: 'Todos', n: L.length, color: '#0f172a' },
+    ...STATUS.map(s => ({ id: s.id, label: s.label, n: L.filter(l => l.status === s.id).length, color: s.color }))];
+  $('#chips').innerHTML = chips.map(c =>
+    `<button class="chip ${state.filter === c.id ? 'on' : ''}" data-filter="${c.id}" style="--c:${c.color}">${esc(c.label)}<b>${c.n}</b></button>`).join('');
+}
+
+function renderList() {
+  const arr = visible();
+  const t = today();
+  $('#count').textContent = `${arr.length} lead(s)`;
+  if (!arr.length) {
+    $('#list').innerHTML = '<div class="empty">Nenhum lead aqui. Toque em + para adicionar, ou importe um CSV em ⚙.</div>';
+    return;
+  }
+  $('#list').innerHTML = arr.map(l => {
+    const s = st(l.status);
+    const late = l.proximoContato && l.proximoContato < t && !['fechado', 'sem_interesse'].includes(l.status);
+    const num = wNum(l.telefone);
+    return `<article class="card" data-open="${l.id}">
+      <div class="row"><strong>${esc(l.nome)}</strong><span class="pill" style="--c:${s.color}">${esc(s.label)}</span></div>
+      <div class="meta">${esc(l.segmento || 'Sem segmento')} · ${esc(l.cidade || 'Sem cidade')}</div>
+      <div class="meta">${stars(l)} · Site: ${siteLabel(l)}${l.proximoContato ? ` · <span class="${late ? 'late' : ''}">Retomar ${fmtDate(l.proximoContato)}</span>` : ''}</div>
+      <div class="actions">
+        ${num ? `<button class="btn wa" data-wa="${l.id}">WhatsApp</button>` : ''}
+        ${num ? `<a class="btn" href="tel:+${num}">Ligar</a>` : ''}
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function render() { renderTop(); renderList(); }
+
+/* ---------- ações ---------- */
+function sendWa(id, text) {
+  const l = find(id);
+  if (!l) return;
+  const num = wNum(l.telefone);
+  if (!num) return toast('Este lead não tem telefone cadastrado');
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(text), '_blank');
+  if (l.status === 'novo') setStatus(l, 'contatado');
+  addHist(l, 'Mensagem', 'Mensagem enviada pelo WhatsApp');
+  save();
+  render();
+  if (cur === id && !$('#sheet').hidden) openLead(id);
+  toast('WhatsApp aberto. Registro salvo no histórico.');
+}
+
+/* ---------- ficha do lead ---------- */
+const inp = (k, label, v, type = 'text', extra = '') =>
+  `<label>${label}<input name="${k}" type="${type}" value="${esc(v)}" ${extra}></label>`;
+
+function fichaHTML(l) {
+  return `<form id="ficha" class="form" onsubmit="return false">
+    ${inp('nome', 'Nome da empresa *', l.nome)}
+    <div class="two">${inp('segmento', 'Segmento', l.segmento)}${inp('cidade', 'Cidade', l.cidade)}</div>
+    <div class="two">${inp('telefone', 'Telefone / WhatsApp', l.telefone, 'tel')}${inp('email', 'E-mail', l.email, 'email')}</div>
+    ${inp('endereco', 'Endereço', l.endereco)}
+    <div class="two">
+      ${inp('avaliacao', 'Nota no Google (0 a 5)', l.avaliacao, 'number', 'step="0.1" min="0" max="5"')}
+      ${inp('avaliacoes', 'Nº de avaliações', l.avaliacoes, 'number', 'min="0"')}
+    </div>
+    <div class="two">${inp('instagram', 'Instagram', l.instagram)}${inp('facebook', 'Facebook', l.facebook)}</div>
+    <div class="two">
+      <label>Tem site?<select name="site">${[['verificar', 'Verificar'], ['nao', 'Não tem'], ['sim', 'Tem']]
+        .map(([v, t]) => `<option value="${v}" ${l.site === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      ${inp('valor', 'Valor fechado (R$)', l.valor, 'number', 'step="50" min="0"')}
+    </div>
+    ${inp('proximo', 'Próximo contato', l.proximoContato, 'date')}
+    <label>Notas<textarea name="notas" rows="4">${esc(l.notas)}</textarea></label>
+  </form>`;
+}
+
+function openLead(id) {
+  cur = id || null;
+  const isNew = !id;
+  const l = isNew ? blank() : find(id);
+  if (!l) return;
+  const s = st(l.status);
+  const num = wNum(l.telefone);
+  $('#sheetBody').innerHTML = `
+    <div class="grab"></div>
+    <div class="sh-top">
+      <div class="sheet-title-row"><h2>${isNew ? 'Novo lead' : esc(l.nome)}</h2>${isNew ? '' : `<span class="pill" style="--c:${s.color}">${esc(s.label)}</span>`}</div>
+      <button class="iconbtn dark" data-close aria-label="Fechar">✕</button>
+    </div>
+    ${isNew ? '' : `
+      <h3>Etapa do funil</h3>
+      <div class="stagebar">
+        ${STATUS.map(x => `<button class="stage ${x.id === l.status ? 'on' : ''}" style="--c:${x.color}" data-setstatus="${x.id}">${esc(x.label)}</button>`).join('')}
+      </div>
+      <h3>Mensagem</h3>
+      <div class="seg">
+        <button class="on" data-tpl="msg">Inicial</button>
+        <button data-tpl="followup">Follow-up</button>
+      </div>
+      <textarea id="msgBox" rows="6">${esc(renderMsg(db.settings.msg, l))}</textarea>
+      <div class="actions big">
+        ${num ? `<button class="btn wa" data-sendwa="1">Enviar no WhatsApp</button>` : ''}
+        <button class="btn" data-copy="1">Copiar</button>
+      </div>
+      <div class="actions big">
+        ${num ? `<a class="btn" href="tel:+${num}">Ligar</a>` : ''}
+        <a class="btn" target="_blank" rel="noopener" href="${mapsUrl(l)}">Ver no Maps</a>
+      </div>`}
+    <h3>Ficha</h3>
+    ${fichaHTML(l)}
+    <button class="btn primary full" data-savefield="1" style="margin-top:14px">${isNew ? 'Criar lead' : 'Salvar ficha'}</button>
+    ${isNew ? '' : `
+      <h3>Histórico</h3>
+      <div class="addhist">
+        <select id="histTipo"><option>Ligação</option><option>Mensagem</option><option>Visita</option><option>Resposta do cliente</option><option>Nota</option></select>
+        <input id="histText" placeholder="O que aconteceu?">
+      </div>
+      <button class="btn full" data-addhist="1" style="margin-top:8px">Registrar</button>
+      <div class="tl">
+        ${(l.historico || []).length ? l.historico.map(h => `<div><small>${fmtDT(h.data)} · ${esc(h.tipo)}</small>${esc(h.texto)}</div>`).join('') : '<div class="muted">Nenhum registro ainda.</div>'}
+      </div>
+      <h3>Zona de perigo</h3>
+      <button class="btn danger full" data-del="1">Excluir lead</button>`}
+  `;
+  $('#sheet').hidden = false;
+  document.body.classList.add('lock');
+}
+
+function saveFicha(id) {
+  const f = $('#ficha');
+  const get = k => f.elements[k].value.trim();
+  const nome = get('nome');
+  if (!nome) return toast('Informe o nome da empresa');
+  let l = id ? find(id) : null;
+  if (!l) { l = blank(); db.leads.push(l); }
+  Object.assign(l, {
+    nome, segmento: get('segmento'), cidade: get('cidade'), telefone: get('telefone'), email: get('email'),
+    endereco: get('endereco'), avaliacao: get('avaliacao'), avaliacoes: get('avaliacoes'),
+    instagram: get('instagram'), facebook: get('facebook'), site: get('site'), valor: get('valor'),
+    proximoContato: get('proximo'), notas: get('notas'), atualizadoEm: now()
+  });
+  save();
+  closeSheet();
+  render();
+  toast('Ficha salva');
+}
+
+function closeSheet() {
+  $('#sheet').hidden = true;
+  $('#sheetBody').innerHTML = '';
+  document.body.classList.remove('lock');
+  cur = null;
+}
+
+/* ---------- configurações e dados ---------- */
+function openSettings() {
+  cur = null;
+  const s = db.settings;
+  $('#sheetBody').innerHTML = `
+    <div class="grab"></div>
+    <div class="sh-top"><h2>Configurações</h2><button class="iconbtn dark" data-close aria-label="Fechar">✕</button></div>
+    <form id="setForm" class="form" onsubmit="return false">
+      ${inp('remetente', 'Seu nome (aparece na mensagem)', s.remetente)}
+      ${inp('empresa', 'Nome da empresa', s.empresa)}
+      <label>Mensagem inicial<textarea name="msg" rows="7">${esc(s.msg)}</textarea></label>
+      <label>Mensagem de follow-up<textarea name="followup" rows="4">${esc(s.followup)}</textarea></label>
+    </form>
+    <p class="hint">Use {nome}, {segmento}, {cidade}, {remetente} e {empresa}. Eles são trocados pelos dados de cada lead.</p>
+    <button class="btn primary full" data-savesettings="1" style="margin-top:12px">Salvar configurações</button>
+    <h3>Dados</h3>
+    <div class="actions big">
+      <button class="btn" data-export="1">Exportar backup</button>
+      <button class="btn" data-import="1">Importar CSV ou backup</button>
+    </div>
+    <p class="hint" style="margin-top:12px">Os dados ficam salvos só neste aparelho. Exporte um backup de vez em quando.</p>`;
+  $('#sheet').hidden = false;
+  document.body.classList.add('lock');
+}
+
+function saveSettings() {
+  const f = $('#setForm');
+  db.settings = {
+    remetente: f.elements.remetente.value.trim(),
+    empresa: f.elements.empresa.value.trim() || 'Codavia',
+    msg: f.elements.msg.value,
+    followup: f.elements.followup.value
+  };
+  save();
+  closeSheet();
+  toast('Configurações salvas');
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup-crm-' + today() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function parseCSV(text) {
+  const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
+  if (!lines.length) return [];
+  const del = lines[0].includes(';') ? ';' : ',';
+  const split = line => {
+    const out = []; let cur = '', q = false;
+    for (const ch of line) {
+      if (ch === '"') q = !q;
+      else if (ch === del && !q) { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out.map(s => s.trim());
+  };
+  const head = split(lines[0]).map(h => h.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '_'));
+  return lines.slice(1).map(line => {
+    const v = split(line), o = {};
+    head.forEach((h, i) => o[h] = v[i] || '');
+    return o;
+  });
+}
+
+/* ---------- eventos ---------- */
+$('#q').addEventListener('input', e => { state.q = e.target.value; renderList(); });
+$('#sort').addEventListener('change', e => { state.sort = e.target.value; renderList(); });
+$('#btnAdd').addEventListener('click', () => openLead(null));
+$('#btnSettings').addEventListener('click', openSettings);
+
+$('#chips').addEventListener('click', e => {
+  const c = e.target.closest('[data-filter]');
+  if (!c) return;
+  state.filter = c.dataset.filter;
+  render();
+});
+
+$('#list').addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const w = e.target.closest('[data-wa]');
+  if (w) { const l = find(w.dataset.wa); if (l) sendWa(l.id, renderMsg(db.settings.msg, l)); return; }
+  const c = e.target.closest('[data-open]');
+  if (c) openLead(c.dataset.open);
+});
+
+$('#sheet').addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-close]')) return closeSheet();
+  const tpl = t.closest('[data-tpl]');
+  if (tpl) {
+    const l = find(cur);
+    $('#msgBox').value = renderMsg(tpl.dataset.tpl === 'msg' ? db.settings.msg : db.settings.followup, l);
+    document.querySelectorAll('[data-tpl]').forEach(b => b.classList.toggle('on', b === tpl));
+    return;
+  }
+  const ss = t.closest('[data-setstatus]');
+  if (ss) {
+    const l = find(cur);
+    setStatus(l, ss.dataset.setstatus);
+    save(); render(); openLead(cur);
+    toast('Etapa: ' + st(ss.dataset.setstatus).label);
+    return;
+  }
+  if (t.closest('[data-copy]')) {
+    navigator.clipboard.writeText($('#msgBox').value)
+      .then(() => toast('Mensagem copiada'), () => toast('Não foi possível copiar'));
+    return;
+  }
+  if (t.closest('[data-sendwa]')) return sendWa(cur, $('#msgBox').value);
+  if (t.closest('[data-savefield]')) return saveFicha(cur);
+  if (t.closest('[data-addhist]')) {
+    const txt = $('#histText').value.trim();
+    if (!txt) return toast('Escreva o que aconteceu');
+    addHist(find(cur), $('#histTipo').value, txt);
+    save(); render(); openLead(cur);
+    toast('Registro salvo');
+    return;
+  }
+  if (t.closest('[data-del]')) {
+    if (!confirm('Excluir este lead? Esta ação não pode ser desfeita.')) return;
+    db.leads = db.leads.filter(x => x.id !== cur);
+    save(); closeSheet(); render();
+    toast('Lead excluído');
+    return;
+  }
+  if (t.closest('[data-savesettings]')) return saveSettings();
+  if (t.closest('[data-export]')) return exportBackup();
+  if (t.closest('[data-import]')) return $('#file').click();
+});
+
+$('#file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const txt = await f.text();
+    if (f.name.toLowerCase().endsWith('.json')) {
+      const d = JSON.parse(txt);
+      if (!Array.isArray(d.leads)) throw new Error('formato');
+      db = { settings: { ...DEFAULT_SETTINGS, ...d.settings }, leads: d.leads };
+      save();
+      toast(`${d.leads.length} leads restaurados do backup`);
+    } else {
+      const rows = parseCSV(txt);
+      let n = 0;
+      rows.forEach(r => {
+        if (!r.nome) return;
+        const dup = db.leads.some(l => l.nome.toLowerCase() === r.nome.toLowerCase() && (l.cidade || '').toLowerCase() === (r.cidade || '').toLowerCase());
+        if (dup) return;
+        db.leads.push({ ...blank(),
+          nome: r.nome, cidade: r.cidade || '', segmento: r.segmento || '', telefone: r.telefone || '',
+          endereco: r.endereco || '', avaliacao: (r.avaliacao || '').replace(',', '.'), avaliacoes: r.avaliacoes || '',
+          instagram: r.instagram || '', facebook: r.facebook || '', email: r.email || '',
+          site: ['sim', 'nao', 'verificar'].includes(r.site) ? r.site : 'verificar' });
+        n++;
+      });
+      save();
+      toast(`${n} leads importados (duplicados ignorados)`);
+    }
+    closeSheet();
+    render();
+  } catch (err) {
+    toast('Arquivo inválido');
+  }
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+
+db = load();
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

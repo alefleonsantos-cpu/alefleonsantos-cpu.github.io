@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.codavia.crm",
+      "sha256_cert_fingerprints": ["6F:19:81:0C:9D:2C:34:10:1F:3B:E3:80:65:51:5C:31:49:86:A3:2F:50:E6:4B:38:1C:D7:6F:B1:53:48:27:86"]
+    }
+  }
+]
